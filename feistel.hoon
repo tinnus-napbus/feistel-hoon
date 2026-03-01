@@ -40,7 +40,7 @@
   ?:  (lth 512 bits)
     ~_('feistel: maximum block size 512 bits' !!)
   ?.  =(0 (mod bits 2))
-    ~_('feistel: block size must be equal number of bits' !!)
+    ~_('feistel: block size must be even number of bits' !!)
   =/  half=[=bloq =step]
     ?:  =(0 bloq.bite)
       [bloq.bite (div step.bite 2)]
