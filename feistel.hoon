@@ -18,7 +18,7 @@
 ::
 ::  Must be initialized with +abed, then +en to encode & +de to decode.
 ::
-::  Block size must be divisible by 2 and at least 2 bits
+::  Block size must be divisible by 2, and between 2 and 512 bits.
 ::
 |_  $:  size=[=bloq =step]
         half=[=bloq =step]
@@ -33,28 +33,26 @@
 ::
 ++  abed
   |=  [=bite rounds=@ tweak=*]
-  =/  size=[=bloq =step]
-    ?^(bite bite [bite *step])
+  =/  size=[=bloq =step]  ?^(bite bite [bite *step])
+  =/  bits=@ud  (mul (pow 2 bloq.size) step.size)
+  ?:  (gth 2 bits)
+    ~_('feistel: minimum block size 2 bits' !!)
+  ?:  (lth 512 bits)
+    ~_('feistel: maximum block size 512 bits' !!)
+  ?.  =(0 (mod bits 2))
+    ~_('feistel: block size must be equal number of bits' !!)
   =/  half=[=bloq =step]
-    ?@  bite
-      ?:  =(0 bite)
-        ~_('feistel: minimum block size 2 bits' !!)
-      [(dec bite) *step]
-    ?:  (gth 2 (mul (pow 2 bloq.bite) step.bite))
-      ~_('feistel: minimum block size 2 bits' !!)
-    ?.  =(0 (mod (mul (pow 2 bloq.bite) step.bite) 2))
-      ~_('feistel: block size must be equal number of bits' !!)
     ?:  =(0 bloq.bite)
       [bloq.bite (div step.bite 2)]
     [(dec bloq.bite) step.bite]
-  =/  bytes=@ud
+  =/  half-bytes=@ud
     =/  d=(pair @ @)
       (dvr (mul (pow 2 bloq.half) step.half) 8)
     ?:(=(0 q.d) p.d +(p.d))
   %=  ..abed
     size        size
     half        half
-    half-bytes  bytes
+    half-bytes  half-bytes
     rounds      rounds
     tweak       tweak
   ==
